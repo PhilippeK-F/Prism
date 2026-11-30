@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prism"
+version = "0.1.0"
+description = "Pipeline d'enrichissement de données structurées via LLM (ingestion -> enrichment -> validation -> chargement)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Philippe Kirstetter-Fender", email = "philippe@example.com" }]
+keywords = ["llm", "data-engineering", "etl", "pydantic", "enrichment"]
+
+dependencies = [
+    # Data layer
+    "sqlalchemy[asyncio]>=2.0,<2.1",
+    "asyncpg>=0.29",
+    "alembic>=1.13",
+    # Schema & config
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3",
+    # LLM
+    "openai>=1.30",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    # Infra
+    "redis>=5.0",
+    # Resilience & observability
+    "tenacity>=8.3",
+    "structlog>=24.1",
+    # CLI
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "factory-boy>=3.3",
+    "faker>=25.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+prism = "prism.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prism"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["prism"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --cov=prism --cov-report=term-missing"
+markers = [
+    "integration: tests nécessitant Postgres/Redis (désactivés par défaut)",
+]
